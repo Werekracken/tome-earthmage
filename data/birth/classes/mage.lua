@@ -1,61 +1,74 @@
 local Particles = require "engine.Particles"
 
+-- Same auto-equip rules as the base game's Mage subclasses, plus the Alchemist's gem quiver rule
+local earthmage_equip_filters = resolvers.auto_equip_filters{
+	MAINHAND = {type="weapon", subtype="staff"},
+	OFFHAND = {special=function(e, filter) -- only allow if there is a 1H weapon in MAINHAND
+		local who = filter._equipping_entity
+		if who then
+			local mh = who:getInven(who.INVEN_MAINHAND) mh = mh and mh[1]
+			if mh and (not mh.slot_forbid or not who:slotForbidCheck(e, who.INVEN_MAINHAND)) then return true end
+		end
+		return false
+	end},
+	QUIVER = {type="alchemist-gem"},
+}
+
 newBirthDescriptor{
-   type = "subclass",
-   name = "Earth Mage",
-   desc = {
-      "Earth Mages are spell casters who combine earth magics with wild gifts.",
-      "Their most important stat is Magic followed by Willpower and Constitution.",
-      "#GOLD#Stat modifiers:",
-      "#LIGHT_BLUE# * +0 Strength, +0 Dexterity, +2 Constitution",
-      "#LIGHT_BLUE# * +2 Magic, +2 Willpower, +0 Cunning",
-      "#GOLD#Life per level:#LIGHT_BLUE# -3",
-   },
-   power_source = {arcane=true, nature=true},
-   random_rarity = 3,
-   stats = { mag=2, wil=2, con=2 },
-   birth_example_particles = {
+	type = "subclass",
+	name = "Earth Mage",
+	desc = {
+		"Earth Mages are spellcasters who blend earth magic with wild gifts.",
+		"Their most important stat is Magic, followed by Willpower and Constitution.",
+		"#GOLD#Stat modifiers:",
+		"#LIGHT_BLUE# * +0 Strength, +0 Dexterity, +2 Constitution",
+		"#LIGHT_BLUE# * +2 Magic, +2 Willpower, +0 Cunning",
+		"#GOLD#Life per level:#LIGHT_BLUE# -3",
+	},
+	power_source = {arcane=true, nature=true},
+	not_on_random_boss = true,
+	stats = { mag=2, wil=2, con=2 },
+	birth_example_particles = {
 		function(actor)
 			if core.shader.active(4) then
-            actor:addParticles(Particles.new("shader_ring_rotating", 1, {toback=true, rotation=0, radius=1}, {type="stone", hide_center=1, color1={0.5, 0.5, 0.5, 1}, color2={0.4, 0.3, 0.2, 1}, time_factor = 700000}))
+				actor:addParticles(Particles.new("shader_ring_rotating", 1, {toback=true, rotation=0, radius=1}, {type="stone", hide_center=1, color1={0.5, 0.5, 0.5, 1}, color2={0.4, 0.3, 0.2, 1}, time_factor = 700000}))
 			else
-            actor:addParticles(Particles.new("crystalline_focus", 1))
-         end
+				actor:addParticles(Particles.new("crystalline_focus", 1))
+			end
 		end,
 	},
-   talents_types = {
-      -- generic
+	talents_types = {
+		-- generic
 		["spell/stone-alchemy"]={true, 0.3},
-      ["spell/conveyance"]={true,0.3},
-      ["wild-gift/harmony"]={true, 0.3},
-      ["cunning/survival"]={false, 0.1},
+		["spell/conveyance"]={true, 0.3},
+		["wild-gift/harmony"]={true, 0.3},
+		["cunning/survival"]={false, 0.1},
 
-      -- class
+		-- class
 		["spell/earth"]={true, 0},
 		["spell/eldritch-stone"]={true, 0.3},
 		["spell/explosives"]={true, 0.3},
-      ["wild-gift/earthen-vines"]={true,0.3},
-      ["spell/lapidary"]={true,0.3},
-      ["spell/stone"]={false, 0.3},
-      ["spell/deeprock"]={false,0.3},
-
-   },
-   talents = {
+		["wild-gift/earthen-vines"]={true, 0.3},
+		["spell/lapidary"]={true, 0.3},
+		["spell/stone"]={false, 0.3},
+		["spell/deeprock"]={false, 0.3},
+	},
+	talents = {
 		[ActorTalents.T_CREATE_ALCHEMIST_GEMS] = 1,
 		[ActorTalents.T_EXTRACT_GEMS] = 1,
 		[ActorTalents.T_THROW_BOMB] = 1,
 		[ActorTalents.T_WK_LIVING_STONE] = 1,
 		[ActorTalents.T_STONE_VINES] = 1,
-   },
-   copy = {
-      max_life = 90,
-      resolvers.equip{ id=true,
-         {type="weapon", subtype="staff", name="elm staff", autoreq=true, ignore_material_restriction=true, ego_chance=-1000},
-         {type="armor", subtype="cloth", name="linen robe", autoreq=true, ignore_material_restriction=true, ego_chance=-1000},
-      },
-      mana_regen = 0.5,
-		resolvers.inscription("RUNE:_MANASURGE", {cooldown=15, dur=10, mana=820}, 3),
-      resolvers.generic(function(self) self:birth_create_alchemist_gems() end),
+	},
+	-- mana_regen and the Manasurge rune come from the Mage class descriptor
+	copy = {
+		max_life = 90,
+		earthmage_equip_filters,
+		resolvers.equipbirth{ id=true,
+			{type="weapon", subtype="staff", name="elm staff", autoreq=true, ego_chance=-1000},
+			{type="armor", subtype="cloth", name="linen robe", autoreq=true, ego_chance=-1000},
+		},
+		resolvers.generic(function(self) self:birth_create_alchemist_gems() end),
 		birth_create_alchemist_gems = function(self)
 			-- Make and wield some alchemist gems
 			local t = self:getTalentFromId(self.T_CREATE_ALCHEMIST_GEMS)
@@ -63,10 +76,10 @@ newBirthDescriptor{
 			self:wearObject(gem, true, true)
 			self:sortInven()
 		end,
-   },
-   copy_add = {
-      life_rating = -3,
-   },
+	},
+	copy_add = {
+		life_rating = -3,
+	},
 }
 
 getBirthDescriptor("class", "Mage").descriptor_choices.subclass["Earth Mage"] = "allow"

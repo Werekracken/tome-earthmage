@@ -1,3 +1,11 @@
+-- Tier (1-5) and alchemist power (20-70) of the gem readied in the quiver.
+-- With no gem readied, returns tier 1 and power 0, the same fallback Throw Bomb uses.
+local function readiedGem(self)
+	local ammo = self:hasAlchemistWeapon()
+	if not ammo then return 1, 0 end
+	return ammo.material_level or 1, ammo.alchemist_power or 0
+end
+
 newTalent{
 	name = "Living Stone", short_name = "WK_LIVING_STONE",
 	type = {"spell/lapidary",1},
@@ -12,15 +20,20 @@ newTalent{
 	getImmunity = function(self, t) return .2 * math.ceil(self:getTalentLevelRaw(t)) end,
 	getResist = function(self) return self:combatStatScale("con", 12, 50, 0.75) end,
 	restingRegen = function(self, t) return self:combatTalentScale(t, 0.5, 2.5, 0.75) end,
-	passives = function(self, t, p)
-		self:talentTemporaryValue(p, "equilibrium_regen_on_rest", -t.restingRegen(self, t))
-	end,
 	activate = function(self, t)
+		-- Before v1.0.2 the resting bonus was applied passively; clear it out of older saves
+		local old = self.talents_learn_vals and self.talents_learn_vals[t.id]
+		if old and old.__tmpvals then
+			for _, v in ipairs(old.__tmpvals) do self:removeTemporaryValue(v[1], v[2]) end
+			old.__tmpvals = nil
+		end
+
 		game:playSoundNear(self, "talents/spell_generic")
 		local ret = {
 			teleport = self:addTemporaryValue("teleport_immune", t.getImmunity(self, t)),
 			knockback = self:addTemporaryValue("knockback_immune", t.getImmunity(self, t)),
 			resPhys = self:addTemporaryValue("resists", {[DamageType.PHYSICAL]=t.getResist(self, t)}),
+			restRegen = self:addTemporaryValue("equilibrium_regen_on_rest", -t.restingRegen(self, t)),
 		}
 		return ret
 	end,
@@ -28,6 +41,8 @@ newTalent{
 		self:removeTemporaryValue("teleport_immune", p.teleport)
 		self:removeTemporaryValue("knockback_immune", p.knockback)
 		self:removeTemporaryValue("resists", p.resPhys)
+		-- Sustains activated before v1.0.2 have no restRegen value
+		if p.restRegen then self:removeTemporaryValue("equilibrium_regen_on_rest", p.restRegen) end
 		if p.particle then self:removeParticles(p.particle) end
 		return true
 	end,
@@ -35,9 +50,8 @@ newTalent{
 		local immune = t.getImmunity(self, t) * 100
 		local resist = t.getResist(self, t)
 		local rest = t.restingRegen(self, t)
-		return ([[Like stone, you are not easily moved nor damaged. While active, increases your resistances to being teleported and knocked back by %d%% and increases your physical resistance by %d%%.
-		Physical resistance increases with Constitution.
-		Also, resting will decrease your equilibrium by %0.2f per turn.]]):
+		return ([[Like stone, you are hard to move and hard to hurt. While active, you gain %d%% resistance to teleportation and knockback, %d%% physical resistance, and your equilibrium decreases by %0.2f per turn while you rest.
+		Physical resistance increases with Constitution.]]):
 		tformat(immune, resist, rest)
 	end,
 }
@@ -53,13 +67,21 @@ newTalent{
 	cooldown = 12,
 	tactical = { ATTACKAREA = {PHYSICAL = 2}, DISABLE = 2 },
 	range = 6,
-	radius = 4,
+	-- Radius equals the gem tier, capped at 4 (tier 5 gems add damage, not radius)
+	radius = function(self)
+		local tier = readiedGem(self)
+		return math.min(tier, 4)
+	end,
 	direct_hit = true,
 	requires_target = true,
 	target = function(self, t)
-		return {type="ball", range=self:getTalentRange(t), radius=self:getTalentRadius(t), talent=t, selffire=self:spellFriendlyFire()}
+		return {type="ball", range=self:getTalentRange(t), radius=self:getTalentRadius(t), talent=t, selffire=false, friendlyfire=false}
 	end,
-	getDamage = function(self, t) return self:combatTalentSpellDamage(t, 4, 105) end,
+	-- Like Throw Bomb, uses the average of the gem's power and your Spellpower in place of Spellpower
+	getDamage = function(self, t)
+		local _, power = readiedGem(self)
+		return self:combatTalentSpellDamage(t, 4, 120, (power + self:combatSpellpower()) / 2)
+	end,
 	getDuration = function(self, t) return math.floor(self:combatTalentScale(t, 3, 6)) end,
 	action = function(self, t)
 		local ammo = self:hasAlchemistWeapon()
@@ -81,7 +103,7 @@ newTalent{
 			self:getTalentRadius(t),
 			5, nil,
 			{type="gravity_well2"},
-			nil, false
+			nil, false, false -- no update_fct, no selffire, no friendlyfire
 		)
 
 		ammo = self:removeObject(self:getInven("QUIVER"), 1)
@@ -94,10 +116,11 @@ newTalent{
 		local damage = t.getDamage(self, t)
 		local duration = t.getDuration(self, t)
 		local radius = self:getTalentRadius(t)
-		return ([[Crush an alchemist gem and use the released power to vibrate the ground so quickly that it partially liquifies. Targets an area of radius %d dealing %d physical damage per turn with a 25%% chance to stun.
-		The vibrations last for for %d turns.
-		You have just enough control over the vibrations to not affect yourself.
-		The damage done will increase with your Spellpower.]]):tformat(radius, damDesc(self, DamageType.PHYSICAL, damage), duration)
+		local _, power = readiedGem(self)
+		return ([[Crush an alchemist gem and use its power to shake the ground so fast that it partly liquefies. Enemies in a radius %d area take %d physical damage per turn, with a 25%% chance to be stunned, for %d turns.
+		You control the vibrations well enough that they never harm you or your allies.
+		Damage increases with Spellpower and with the power of the gem in your quiver (currently %d).
+		The radius equals the gem's tier, up to 4.]]):tformat(radius, damDesc(self, DamageType.PHYSICAL, damage), duration, power)
 	end,
 }
 
@@ -110,12 +133,24 @@ newTalent{
 	mana = 10,
 	equilibrium = 3,
 	tactical = { HEAL = 2, BUFF = 2 },
-	on_pre_use = function(self)
-		return not self:hasEffect(self.EFF_MANASURGE) and not self:hasEffect(self.EFF_REGENERATION)
+	on_pre_use = function(self, _, silent)
+		if self:hasEffect(self.EFF_MANASURGE) or self:hasEffect(self.EFF_REGENERATION) then
+			if not silent then game.logPlayer(self, "You can't use Rejuvenation while a Regeneration or Mana Surge effect is active.") end
+			return false
+		end
+		return true
 	end,
 	cooldown = function(self, t) return self:combatTalentLimit(t, 10, 30, 16) end,
 	getDuration = function(self, t) return 4 + math.ceil(self:getTalentLevelRaw(t)) end,
-	getRegen = function(self, t) return self:combatStatScale("con", 3, 7, 1.25) + (self:getTalentLevel(t) * 10) end,
+	-- +10% life regeneration for each gem tier above 1
+	getGemBonus = function(self)
+		local tier = readiedGem(self)
+		return 0.1 * (tier - 1)
+	end,
+	getRegen = function(self, t)
+		local base = self:combatStatScale("con", 3, 7, 1.25) + (self:getTalentLevel(t) * 10)
+		return base * (1 + t.getGemBonus(self, t))
+	end,
 	action = function(self, t)
 		local ammo = self:hasAlchemistWeapon()
 		if not ammo or ammo:getNumber() < 2 then
@@ -123,12 +158,14 @@ newTalent{
 			return
 		end
 
+		-- Read the gem bonus before the gems are used up
+		local dur = t.getDuration(self, t)
+		local regen = t.getRegen(self, t)
+
 		self:removeObject(self:getInven("QUIVER"), 1)
 		ammo = self:removeObject(self:getInven("QUIVER"), 1)
 		if not ammo then return end
 
-		local dur = t.getDuration(self, t)
-		local regen = t.getRegen(self, t)
 		self:setEffect(self.EFF_REGENERATION, dur, {power=regen})
 		self:setEffect(self.EFF_MANASURGE, dur, {power=self.mana_regen * 10})
 		return true
@@ -136,9 +173,11 @@ newTalent{
 	info = function(self, t)
 		local dur = t.getDuration(self, t)
 		local regen = t.getRegen(self, t)
-		return ([[Use two alchemist gems to surround yourself with rejuvenating aura, increasing health regeneration by %d and mana regeneration by 1000%% for %d turns.
-		Health regeneration increases with Constitution.]]):
-		tformat(regen, dur)
+		local tier = readiedGem(self)
+		return ([[Crush two alchemist gems to surround yourself with a rejuvenating aura for %d turns, increasing life regeneration by %d and mana regeneration by 1000%%.
+		You can't use this while a Regeneration or Mana Surge effect is active (such as from a Regeneration infusion or Manasurge rune), and those can't be used while Rejuvenation lasts.
+		Life regeneration increases with Constitution, and by 10%% for each gem tier above 1 (your tier %d gem gives +%d%%).]]):
+		tformat(dur, regen, tier, t.getGemBonus(self, t) * 100)
 	end,
 }
 
@@ -175,7 +214,12 @@ newTalent{
 		return nb^0.5
 	end},
 	range = 10,
-	getRemoveCount = function(self, t) return math.floor(self:combatTalentScale(t, 1, 5, "log")) end,
+	-- One extra removal with a tier 4 or 5 gem
+	getGemBonus = function(self)
+		local tier = readiedGem(self)
+		return tier >= 4 and 1 or 0
+	end,
+	getRemoveCount = function(self, t) return math.floor(self:combatTalentScale(t, 1, 5, "log")) + t.getGemBonus(self, t) end,
 	action = function(self, t)
 		local ammo = self:hasAlchemistWeapon()
 		if not ammo or ammo:getNumber() < 5 then
@@ -205,7 +249,8 @@ newTalent{
 		if self:reactionToward(target) < 0 then
 			for eff_id, p in pairs(target.tmp) do
 				local e = target.tempeffect_def[eff_id]
-				if e.status == "beneficial" then
+				-- "other" effects can never be dispelled, so don't spend a removal on them
+				if e.status == "beneficial" and e.type ~= "other" then
 					effs[#effs+1] = {"effect", eff_id}
 				end
 			end
@@ -220,8 +265,8 @@ newTalent{
 		else
 			for eff_id, p in pairs(target.tmp) do
 				local e = target.tempeffect_def[eff_id]
-				if e.status == "detrimental" then
-						effs[#effs+1] = {"effect", eff_id}
+				if e.status == "detrimental" and e.type ~= "other" then
+					effs[#effs+1] = {"effect", eff_id}
 				end
 			end
 		end
@@ -239,8 +284,10 @@ newTalent{
 	end,
 	info = function(self, t)
 		local count = t.getRemoveCount(self, t)
-		return ([[Consume five alchemist gems to remove up to %d effects (good effects from foes, and bad effects from friends) from the target.
-		At level 3, it can be targeted.]]):
-		tformat(count)
+		local tier = readiedGem(self)
+		return ([[Crush five alchemist gems to remove up to %d effects from the target: beneficial effects and sustains from an enemy, or harmful effects from yourself or an ally.
+		Below talent level 3 it affects only you; from talent level 3 you can target others.
+		A tier 4 or 5 gem removes one extra effect (your gem is tier %d).]]):
+		tformat(count, tier)
 	end,
 }
