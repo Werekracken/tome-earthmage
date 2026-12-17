@@ -38,7 +38,7 @@ Liquefaction
 Crush an alchemist gem to shake the ground until it partly liquefies. For several turns, enemies in the area take physical damage each turn and may be stunned. You and your allies are unaffected. Higher-tier gems deal more damage and cover a wider area, from radius 1 up to 4.
 
 Rejuvenation
-Crush two alchemist gems to greatly boost your life and mana regeneration for a few turns. Life regeneration grows with Constitution and with the tier of the gems. It can't be used while a Regeneration or Mana Surge effect is active (such as from a Regeneration infusion or Manasurge rune), and those can't be used while Rejuvenation lasts.
+Crush two alchemist gems to greatly boost your life and mana regeneration for a few turns. Life regeneration grows with Constitution and with the tier of the gems. It can't be used while a Regeneration or Surging mana effect is active (such as from a Regeneration infusion or Manasurge rune), and while Rejuvenation lasts you can't use those either.
 
 Cleansing Crystals
 Crush five alchemist gems to strip beneficial effects and sustains from an enemy, or harmful effects from yourself or an ally. Below talent level 3 it affects only you. Tier 4 and 5 gems remove one extra effect.
@@ -47,21 +47,13 @@ Crush five alchemist gems to strip beneficial effects and sustains from an enemy
 -- Changelog
 
 v1.0.2
-Updated for ToME 1.7.6.
-Lapidary talents now get stronger with higher-tier alchemist gems.
-Cleansing Crystals no longer wastes removals on effects that can't be dispelled.
-Living Stone's resting equilibrium bonus now applies only while the sustain is active.
-Liquefaction now damages only enemies.
-Rejuvenation now explains when it's blocked by Regeneration or Mana Surge effects.
-Starting gear now uses the Alchemist's auto-equip rules, so gems go to the quiver.
-Earth Mages no longer appear as random bosses.
-Rewrote the talent tooltips and fixed typos.
+Updated for ToME 1.7.6. Lapidary talents now grow stronger with higher-tier alchemist gems, and Liquefaction's area starts small and widens with the gem's tier. Fixed Cleansing Crystals, Living Stone and Liquefaction not working as described, starting gems now go to the quiver, Earth Mages no longer appear as random bosses, and the talent text was rewritten.
 
 v1.0.1
 Fixed Cleansing Crystals to clean more than just magic effects as intended.
 
 v1.0.0
-Initial release
+Initial release.
 ]]
 overload = true
 superload = false

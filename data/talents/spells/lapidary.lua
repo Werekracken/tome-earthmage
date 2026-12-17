@@ -86,7 +86,7 @@ newTalent{
 	action = function(self, t)
 		local ammo = self:hasAlchemistWeapon()
 		if not ammo then
-			game.logPlayer(self, "You need an alchemist gem in your quiver.")
+			game.logPlayer(self, _t"You need to ready an alchemist gem in your quiver.")
 			return
 		end
 
@@ -119,8 +119,7 @@ newTalent{
 		local _, power = readiedGem(self)
 		return ([[Crush an alchemist gem and use its power to shake the ground so fast that it partly liquefies. Enemies in a radius %d area take %d physical damage per turn, with a 25%% chance to be stunned, for %d turns.
 		You control the vibrations well enough that they never harm you or your allies.
-		Damage increases with Spellpower and with the power of the gem in your quiver (currently %d).
-		The radius equals the gem's tier, up to 4.]]):tformat(radius, damDesc(self, DamageType.PHYSICAL, damage), duration, power)
+		Damage increases with Spellpower and with the power of the gem in your quiver (currently %d), and the radius equals the gem's tier, up to 4.]]):tformat(radius, damDesc(self, DamageType.PHYSICAL, damage), duration, power)
 	end,
 }
 
@@ -135,7 +134,7 @@ newTalent{
 	tactical = { HEAL = 2, BUFF = 2 },
 	on_pre_use = function(self, _, silent)
 		if self:hasEffect(self.EFF_MANASURGE) or self:hasEffect(self.EFF_REGENERATION) then
-			if not silent then game.logPlayer(self, "You can't use Rejuvenation while a Regeneration or Mana Surge effect is active.") end
+			if not silent then game.logPlayer(self, _t"You can't use Rejuvenation while a Regeneration or Surging mana effect is active.") end
 			return false
 		end
 		return true
@@ -154,7 +153,7 @@ newTalent{
 	action = function(self, t)
 		local ammo = self:hasAlchemistWeapon()
 		if not ammo or ammo:getNumber() < 2 then
-			game.logPlayer(self, "You need at least two alchemist gems in your quiver.")
+			game.logPlayer(self, _t"You need to ready at least two alchemist gems in your quiver.")
 			return
 		end
 
@@ -175,7 +174,7 @@ newTalent{
 		local regen = t.getRegen(self, t)
 		local tier = readiedGem(self)
 		return ([[Crush two alchemist gems to surround yourself with a rejuvenating aura for %d turns, increasing life regeneration by %d and mana regeneration by 1000%%.
-		You can't use this while a Regeneration or Mana Surge effect is active (such as from a Regeneration infusion or Manasurge rune), and those can't be used while Rejuvenation lasts.
+		You can't use this while a Regeneration or Surging mana effect is active (such as from a Regeneration infusion or Manasurge rune), and while Rejuvenation lasts you can't use those either.
 		Life regeneration increases with Constitution, and by 10%% for each gem tier above 1 (your tier %d gem gives +%d%%).]]):
 		tformat(dur, regen, tier, t.getGemBonus(self, t) * 100)
 	end,
@@ -223,7 +222,7 @@ newTalent{
 	action = function(self, t)
 		local ammo = self:hasAlchemistWeapon()
 		if not ammo or ammo:getNumber() < 5 then
-			game.logPlayer(self, "You need to ready at least five alchemist gems in your quiver.")
+			game.logPlayer(self, _t"You need to ready at least five alchemist gems in your quiver.")
 			return
 		end
 
@@ -287,7 +286,7 @@ newTalent{
 		local tier = readiedGem(self)
 		return ([[Crush five alchemist gems to remove up to %d effects from the target: beneficial effects and sustains from an enemy, or harmful effects from yourself or an ally.
 		Below talent level 3 it affects only you; from talent level 3 you can target others.
-		A tier 4 or 5 gem removes one extra effect (your gem is tier %d).]]):
+		A tier 4 or 5 gem removes one extra effect, included above (your gem is tier %d).]]):
 		tformat(count, tier)
 	end,
 }
