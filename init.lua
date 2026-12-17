@@ -1,64 +1,59 @@
 long_name = "Earth Mage"
 short_name = "earthmage"
 for_module = "tome"
-version = {1,7,2}
-addon_version = {1,0,1}
+version = {1,7,6}
+addon_version = {1,0,2}
 weight = 2000
 author = {"werekracken"}
 tags = {"class", "earth", "mage", "wilder", "stone", "archmage", "stone warden"}
 homepage = "https://te4.org/user/102798/addons"
 description = [[
-Adds the Earth Mage as a mage class that combines earth magics with wild gifts. Earth Mages have learned the basics of how to create and use alchemist gems, but developed their own specialized uses as well.
+Adds the Earth Mage, a mage class that blends earth magic with wild gifts. Earth Mages know the basics of making and throwing alchemist gems, and have found their own uses for them.
 
-Mana and equilibruim are their resources and their most important stat is Magic followed by Willpower and Constitution. They use some existing talent trees from Archmage and Stone Warden, and have a new class tree: Spell / Lapidary. Their playstyle is multitarget, area of effect, and damage over time, with a lot of options for survivability.
+Earth Mages run on both mana and equilibrium. Magic is their most important stat, followed by Willpower and Constitution. They draw on talent trees from the Archmage, Alchemist and Stone Warden, plus a new class tree: Spell / Lapidary. Expect to fight several enemies at once with area and damage-over-time spells, backed by plenty of ways to stay alive.
 
 https://github.com/Werekracken/tome-earthmage
 
--- generic
+-- Generic talents
 Spell / Stone alchemy
 Spell / Conveyance
 Wild-gift / Harmony
--- locked
-Cunning / Survival
+Cunning / Survival (locked)
 
--- class
-Spell / Earth (x1.0 instead of the normal x1.3 to encourage play other than spamming Pulverizing Auger constantly)
+-- Class talents
+Spell / Earth (x1.0 mastery instead of the usual x1.3, so Pulverizing Auger isn't the only spell worth casting)
 Spell / Explosive admixtures
 Spell / Eldritch stone
 Wild-gift / Earthen vines
 Spell / Lapidary
--- locked
-Spell / Stone
-Spell / Deeprock
+Spell / Stone (locked)
+Spell / Deeprock (locked)
 
-Spell / Lapidary:
+-- Spell / Lapidary
 
-Living Stone
-Like stone, you are not easily moved nor damaged. While active, increases your resistances to being teleported and knocked back by %d%% and increases your physical resistance by %d%%.
-Physical resistance increases with Constitution.
-Also, resting will decrease your equilibrium by %0.2f per turn.
+Living Stone (sustain)
+Like stone, you are hard to move and hard to hurt. While active, you resist teleportation and knockback, gain physical resistance that grows with Constitution, and lose equilibrium faster while resting.
 
 Liquefaction
-Crush an alchemist gem and use the released power to vibrate the ground so quickly that it partially liquefies. Targets an area of radius %d dealing %d physical damage per turn with a 25%% chance to stun.
-The vibrations last for for %d turns.
-You have just enough control over the vibrations to not affect yourself.
-The damage done will increase with your Spellpower.
+Crush an alchemist gem to shake the ground until it partly liquefies. For several turns, enemies in the area take physical damage each turn and may be stunned. You and your allies are unaffected. Higher-tier gems deal more damage and cover a wider area, from radius 1 up to 4.
 
 Rejuvenation
-Use two alchemist gems to surround yourself with rejuvenating aura, increasing health regeneration by %d and mana regeneration by 1000%% for %d turns.
-Health regeneration increases with Constitution.
+Crush two alchemist gems to greatly boost your life and mana regeneration for a few turns. Life regeneration grows with Constitution and with the tier of the gems. It can't be used while a Regeneration or Surging mana effect is active (such as from a Regeneration infusion or Manasurge rune), and while Rejuvenation lasts you can't use those either.
 
 Cleansing Crystals
-Consume five alchemist gems to remove up to %d effects (good effects from foes, and bad effects from friends) from the target.
-At level 3, it can be targeted.
+Crush five alchemist gems to strip beneficial effects and sustains from an enemy, or harmful effects from yourself or an ally. Below talent level 3 it affects only you. Tier 4 and 5 gems remove one extra effect.
 
 
----Changelog
-v1.0.0
-Initial release
+-- Changelog
+
+v1.0.2
+Updated for ToME 1.7.6. Lapidary talents now grow stronger with higher-tier alchemist gems, and Liquefaction's area starts small and widens with the gem's tier. Fixed Cleansing Crystals, Living Stone and Liquefaction not working as described, starting gems now go to the quiver, Earth Mages no longer appear as random bosses, and the talent text was rewritten.
 
 v1.0.1
 Fixed Cleansing Crystals to clean more than just magic effects as intended.
+
+v1.0.0
+Initial release.
 ]]
 overload = true
 superload = false
