@@ -235,5 +235,21 @@ return function(newWorld)
 		end
 	end
 
+	-- AI-controlled copies of the player, such as the Doomed Shade, use this talent too.
+	function tests.test_the_ai_can_judge_when_to_use_cleansing_crystals()
+		local world = newWorld()
+		local mage = world.actor(0, 0)
+		local enemy = world.actor(3, 0, {faction = "enemies"})
+		local t = world.lapidary[4]
+		-- ToME calls these with the talent and then the target.
+		local function judge(tactic) return t.tactical[tactic](mage, t, enemy) end
+		lu.assertEquals({judge("CURE"), judge("DISABLE")}, {0, 0})
+		give(mage, "EFF_POISONED")
+		give(enemy, "EFF_FREE_ACTION")
+		world.use(enemy, "Living Stone")
+		lu.assertTrue(judge("CURE") > 0)
+		lu.assertTrue(judge("DISABLE") > 0)
+	end
+
 	return tests
 end
