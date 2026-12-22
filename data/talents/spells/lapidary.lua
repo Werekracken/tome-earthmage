@@ -198,7 +198,7 @@ newTalent{
 		end
 		return nb
 	end,
-	DISABLE = function(self, aitarget)
+	DISABLE = function(self, t, aitarget)
 		local nb = 0
 		for eff_id, p in pairs(aitarget.tmp) do
 			local e = self.tempeffect_def[eff_id]

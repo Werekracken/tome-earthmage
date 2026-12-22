@@ -23,6 +23,11 @@ function tests.test_talents_still_get_their_target_the_same_way()
 		"return is_hit, stop_x, stop_y, stop_radius_x, stop_radius_y")
 end
 
+function tests.test_the_ai_still_passes_the_talent_and_target_to_tactics()
+	gamecode.need()
+	gamecode.assertHas(gamecode.source(gamecode.tome("mod/class/interface/ActorAI.lua"), "aiTalentTactics"), "val(self, t, act)")
+end
+
 function tests.test_a_new_earth_mages_equipment_exists()
 	gamecode.need()
 	local f = assert(io.open("data/birth/classes/mage.lua"))
