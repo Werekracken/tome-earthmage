@@ -39,6 +39,12 @@ function M.need(...)
 	end
 end
 
+--- Check that some of ToME's text contains expected (plain text, not a pattern). Use this instead of
+-- LuaUnit's assertStrContains, which can take minutes to report a failure in a large file.
+function M.assertHas(text, expected, where)
+	if not text:find(expected, 1, true) then lu.fail((where or "ToME").." no longer has: "..expected) end
+end
+
 local cache = {}
 local function read(archive, path)
 	local key = archive..":"..path

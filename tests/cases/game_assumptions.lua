@@ -6,25 +6,20 @@ local gamecode = require "support.gamecode"
 
 local tests = {}
 
--- LuaUnit's assertStrContains prints the whole text when it fails, which takes minutes for ToME's files.
-local function assertHas(text, expected)
-	if not text:find(expected, 1, true) then lu.fail("ToME no longer has: "..expected) end
-end
-
 function tests.test_living_stones_bonuses_still_have_an_effect()
 	gamecode.need()
 	-- Setting a bonus ToME doesn't read does nothing, without an error.
 	local actor = gamecode.tome("mod/class/Actor.lua")
-	assertHas(actor, 'self:attr("teleport_immune")')
-	assertHas(actor, 'self:attr("knockback_immune")')
-	assertHas(gamecode.source(gamecode.tome("mod/class/Player.lua"), "onRestStart"),
+	gamecode.assertHas(actor, 'self:attr("teleport_immune")')
+	gamecode.assertHas(actor, 'self:attr("knockback_immune")')
+	gamecode.assertHas(gamecode.source(gamecode.tome("mod/class/Player.lua"), "onRestStart"),
 		'self:attr("equilibrium_regen_on_rest")')
 end
 
 function tests.test_talents_still_get_their_target_the_same_way()
 	gamecode.need()
 	-- Liquefaction and Cleansing Crystals pick from these results by their position.
-	assertHas(gamecode.source(gamecode.engine("engine/interface/ActorProject.lua"), "canProject"),
+	gamecode.assertHas(gamecode.source(gamecode.engine("engine/interface/ActorProject.lua"), "canProject"),
 		"return is_hit, stop_x, stop_y, stop_radius_x, stop_radius_y")
 end
 
@@ -34,7 +29,7 @@ function tests.test_a_new_earth_mages_equipment_exists()
 	local items = gamecode.tome("data/general/objects")
 	local checked = 0
 	for name in f:read("*a"):gmatch('{type="[^"]+", subtype="[^"]+", name="([^"]+)"') do
-		assertHas(items, 'name = "'..name..'"')
+		gamecode.assertHas(items, 'name = "'..name..'"')
 		checked = checked + 1
 	end
 	f:close()
@@ -43,7 +38,7 @@ end
 
 function tests.test_random_bosses_still_skip_classes_that_ask_for_it()
 	gamecode.need()
-	assertHas(gamecode.tome("mod/class/GameState.lua"), "not cdata.not_on_random_boss")
+	gamecode.assertHas(gamecode.tome("mod/class/GameState.lua"), "not cdata.not_on_random_boss")
 end
 
 return tests
