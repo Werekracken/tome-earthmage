@@ -8,6 +8,7 @@
       - [__Liquefaction__](#liquefaction)
       - [__Rejuvenation__](#rejuvenation)
       - [__Cleansing Crystals__](#cleansing-crystals)
+  - [Testing](#testing)
   - [Changelog](#changelog)
 
 ---
@@ -60,6 +61,10 @@ It can't be used while a Regeneration or Surging mana effect is active (such as 
 Crush five alchemist gems to strip beneficial effects and sustains from an enemy, or harmful effects from yourself or an ally. Tier 4 and 5 gems remove one extra effect.
 
 Below talent level 3 it affects only you; from talent level 3 you can target others.
+
+## Testing
+
+See [TESTING.md](TESTING.md) for how the addon is tested and how to run the checks.
 
 ## Changelog
 
