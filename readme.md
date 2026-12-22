@@ -68,6 +68,9 @@ See [TESTING.md](TESTING.md) for how the addon is tested and how to run the chec
 
 ## Changelog
 
+v1.0.3
+Fixed an error that could occur when a computer-controlled character, such as the Doomed Shade copy of you in the Shadow Crypt, considered using Cleansing Crystals.
+
 v1.0.2
 Updated for ToME 1.7.6. Lapidary talents now grow stronger with higher-tier alchemist gems, and Liquefaction's area starts small and widens with the gem's tier. Fixed Cleansing Crystals, Living Stone and Liquefaction not working as described, starting gems now go to the quiver, Earth Mages no longer appear as random bosses, and the talent text was rewritten.
 
