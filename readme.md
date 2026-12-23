@@ -9,6 +9,8 @@
       - [__Rejuvenation__](#rejuvenation)
       - [__Cleansing Crystals__](#cleansing-crystals)
   - [Testing](#testing)
+  - [AI disclosure](#ai-disclosure)
+  - [License](#license)
   - [Changelog](#changelog)
 
 ---
@@ -65,6 +67,14 @@ Below talent level 3 it affects only you; from talent level 3 you can target oth
 ## Testing
 
 See [TESTING.md](TESTING.md) for how the addon is tested and how to run the checks.
+
+## AI disclosure
+
+The code and documentation were written with AI assistance (Claude Code).
+
+## License
+
+The code is licensed under the [GNU GPL v3](LICENSE), the same license as ToME's.
 
 ## Changelog
 
